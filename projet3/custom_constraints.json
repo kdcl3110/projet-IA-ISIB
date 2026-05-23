@@ -1,0 +1,27 @@
+[
+  {
+    "type": "stadium_unavailable",
+    "day": 3,
+    "team": "FC Bruxelles"
+  },
+  {
+    "type": "european_obligation",
+    "day": 7,
+    "team": "Racing Liège"
+  },
+  {
+    "type": "derby_not_day",
+    "derby": ["FC Bruxelles", "Union Anvers"],
+    "day": 1
+  },
+  {
+    "type": "top_match_max",
+    "day": 5,
+    "max_matches": 1
+  },
+  {
+    "type": "force_match_day",
+    "match": ["Olympique Gand", "Dynamo Bruges"],
+    "day": 8
+  }
+]

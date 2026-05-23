@@ -1,0 +1,29 @@
+#  Environnements virtuels 
+venv/
+.venv/
+env/
+.env/
+
+# Bytecode Python 
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Fichiers générés à l'exécution 
+tournament_result.json
+Projet1/outputs/
+
+# Outils de dev & IDE 
+.vscode/
+.idea/
+*.code-workspace
+
+# OS 
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Distribution / packaging Python
+*.egg-info/
+dist/
+build/
