@@ -1,9 +1,8 @@
 """
-Algorithme Minimax avec elagage Alpha-Beta — Version educative
+Algorithme Minimax avec elagage Alpha-Beta
 ==============================================================
 Ce module implemente l'algorithme Minimax avec elagage Alpha-Beta
-pour le jeu Abalone. Chaque etape est commentee en francais pour
-faciliter la comprehension de l'algorithme.
+pour le jeu Abalone.
 
 Principes :
 - Minimax explore l'arbre de jeu en alternant entre un joueur
@@ -53,7 +52,6 @@ def alphabeta_edu(plateau, profondeur, joueur_max, alpha, beta):
 
     # ------------------------------------------------------------------ #
     # Condition d'arret 2 : profondeur atteinte
-    # On evalue la position avec la fonction heuristique.
     # ------------------------------------------------------------------ #
     if profondeur == 0:
         return heuristique_edu(plateau, joueur_max), -1
@@ -72,7 +70,6 @@ def alphabeta_edu(plateau, profondeur, joueur_max, alpha, beta):
 
     # ------------------------------------------------------------------ #
     # Generation de tous les coups possibles pour le joueur courant.
-    # Chaque successeur est un tuple (block, direction).
     # ------------------------------------------------------------------ #
     successeurs = list(plateau.moves(joueur_max))
 
@@ -80,7 +77,6 @@ def alphabeta_edu(plateau, profondeur, joueur_max, alpha, beta):
     # Exploration recursive de chaque coup possible
     # ------------------------------------------------------------------ #
     for successeur in successeurs:
-        # On incremente le compteur de noeuds explores
         compteur_noeuds += 1
 
         # On cree une copie du plateau pour simuler le coup
@@ -100,27 +96,24 @@ def alphabeta_edu(plateau, profondeur, joueur_max, alpha, beta):
             if score_fils > score:
                 score = score_fils
                 meilleur_coup = successeur
-            # Mise a jour de alpha : la meilleure option trouvee
-            # jusqu'ici pour le maximisant
+            # la meilleure option trouvee pour alpha
             alpha = max(alpha, score_fils)
         else:
             # Le minimisant garde le score le plus bas
             if score_fils < score:
                 score = score_fils
                 meilleur_coup = successeur
-            # Mise a jour de beta : la meilleure option trouvee
-            # jusqu'ici pour le minimisant
+            # la meilleure option trouvee pour beta
             beta = min(beta, score_fils)
 
         # ---------------------------------------------------------- #
         # Elagage Alpha-Beta
         # Si alpha >= beta, cela signifie que la branche courante
         # ne pourra pas produire un meilleur resultat que ce qui a
-        # deja ete trouve. On peut donc couper (elaguer) cette
-        # branche et economiser du temps de calcul.
+        # deja ete trouve
         # ---------------------------------------------------------- #
         if alpha >= beta:
-            break  # Coupure ! On arrete d'explorer les freres
+            break
 
     return score, meilleur_coup
 
@@ -135,46 +128,50 @@ def heuristique_edu(plateau, joueur_max):
 
     L'heuristique combine trois composantes :
 
-    1. **Proximite du centre** : les billes proches du centre sont
+    1. **Distance au centre** : les billes proches du centre sont
        plus difficiles a pousser hors du plateau. On calcule la
        distance moyenne au centre pour chaque joueur et on fait
-       la difference (une valeur negative est bonne pour le noir).
+       la difference (un score positif est favorable a Blanc).
 
-    2. **Cohesion** : un groupe de billes connectees est plus
-       fort qu'un groupe disperse. On compte le nombre de groupes
-       (populations) separees pour chaque joueur. Moins il y a de
-       groupes, mieux c'est.
+    2. **Cohesion** : un groupe de billes connectees peut realiser
+       des poussees en superiorite numerique (Sumito). On compte le
+       nombre de groupes (populations) separes. Moins il y en a,
+       mieux c'est pour le joueur concerne.
 
-    3. **Nombre de billes** (avantage materiel) : perdre des billes
-       est tres penalisant. Cette composante est ponderee x100
-       pour dominer les autres criteres quand des captures ont lieu.
+    3. **Nombre de billes** (avantage materiel) : perdre une bille
+       est l'evenement le plus decisif du jeu. Cette composante est
+       ponderee x100 pour dominer les autres criteres quand des
+       captures ont lieu.
 
     Parametres
     ----------
     plateau    : AbaloneGrid — l'etat du plateau.
-    joueur_max : bool — le joueur pour lequel on evalue (non utilise
-                        directement car l'heuristique est symetrique ;
-                        elle est calculee du point de vue de BLACK=False).
+    joueur_max : bool — non utilise directement ; l'heuristique est
+                        toujours evaluee du point de vue de WHITE=True
+                        (score positif = avantage pour Blanc).
 
     Retourne
     --------
-    float — le score de la position.
+    float — le score de la position (positif = avantage Blanc).
     """
     query = plateau.query
 
-    # ----- Composante 1 : Proximite du centre -----
-    # On calcule la distance moyenne des billes de chaque joueur au centre.
-    # Un joueur dont les billes sont plus proches du centre a l'avantage.
-    # On fait la difference : si le noir (False) est plus proche, la valeur
-    # est positive (favorable au noir qui est le maximisant par convention).
+    # ----- Composante 1 : Distance au centre -----
+    # center_proximity() retourne la distance moyenne des billes au centre
+    # (valeur petite = billes proches du centre = bonne position).
+    # dist_Noir - dist_Blanc :
+    #   > 0 si Blanc est plus proche du centre -> avantage positionnel Blanc
+    #   < 0 si Noir  est plus proche du centre -> avantage positionnel Noir
     proximite_centre = (query.center_proximity(False)
                         - query.center_proximity(True))
 
     # ----- Composante 2 : Cohesion (nombre de groupes) -----
-    # On compte le nombre de « populations » (groupes de billes connectees).
-    # Moins il y a de groupes, plus les billes sont unies.
-    # On n'active cette composante que si la proximite du centre
-    # est suffisamment desequilibree (seuil > 2).
+    # Moins de groupes = billes plus unies = meilleures poussees.
+    # nb_groupes_Noir - nb_groupes_Blanc :
+    #   > 0 si Blanc est plus uni (moins de groupes) -> favorable a Blanc
+    #   < 0 si Noir  est plus uni                   -> favorable a Noir
+    # Active uniquement si l'ecart de distance au centre depasse 2
+    # (un joueur a une avance positionnelle claire sur l'autre).
     cohesion = 0
     if abs(proximite_centre) > 2:
         nb_groupes_noir = len(list(query.populations(False)))
@@ -182,16 +179,16 @@ def heuristique_edu(plateau, joueur_max):
         cohesion = nb_groupes_noir - nb_groupes_blanc
 
     # ----- Composante 3 : Nombre de billes (avantage materiel) -----
-    # On compare le nombre de billes restantes. Cette composante
-    # est ponderee par 100 car perdre une bille est tres penalisant.
-    # On n'active cette composante que si les billes sont proches du
-    # centre (seuil < 1.8), car c'est dans ces situations que les
-    # captures sont les plus probables.
+    # nb_Blanc - nb_Noir, pondere x100 pour primer sur les composantes
+    # positionnelles des qu'une capture a eu lieu.
+    # Active uniquement si les deux joueurs ont des distances au centre
+    # similaires (|ecart| < 1.8 = positions equilibrees) : dans ce cas,
+    # aucun n'a d'avantage positionnel clair et c'est le compte de billes
+    # qui devient le facteur determinant.
     materiel = 0
     if abs(proximite_centre) < 1.8:
         nb_blanc = query.marbles(True, True)
         nb_noir = query.marbles(False, True)
         materiel = nb_blanc * 100 - nb_noir * 100
 
-    # Score final : somme des trois composantes
     return proximite_centre + cohesion + materiel

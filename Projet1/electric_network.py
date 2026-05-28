@@ -125,7 +125,7 @@ class Graphe:
 
     def heuristique_admissible(self, noeud: Noeud, cible: Noeud) -> float:
         """
-        Heuristique admissible pour A*
+        Heuristique admissible
 
         Sous-estime le coût réel restant en utilisant :
         - Le taux de charge minimal du réseau (borne inférieure des pertes)
@@ -134,7 +134,7 @@ class Graphe:
         - La distance euclidienne (plus court chemin géométrique)
         - On ignore la saturation (≥ 0, donc ignorer sous-estime)
         """
-        # Taux de charge minimal du réseau (calculé une seule fois, mis en cache)
+        # Taux de charge minimal du réseau 
         if not hasattr(self, '_min_taux_charge'):
             self._min_taux_charge = min(
                 (arc.charge_actuelle + 10.0) / arc.capacite_max

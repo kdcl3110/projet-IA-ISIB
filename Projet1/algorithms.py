@@ -32,7 +32,7 @@ def bfs(graphe: Graphe, source: Noeud, cible: Noeud) -> ResultatRecherche:
     """
     Breadth-First Search (Recherche en largeur)
 
-    Algorithme de recherche à l'aveugle (uninformed search).
+    Algorithme de recherche à l'aveugle.
     Explore l'arbre couche par couche.
     Ignore les coûts, trouve le chemin avec le moins de nœuds.
     """
@@ -308,34 +308,34 @@ def comparer_algorithmes(graphe: Graphe, source: Noeud, cible: Noeud) -> List[Re
     resultats = []
     
     # 1. BFS
-    print("🔍 Exécution de BFS...")
+    print("=============== Exécution de BFS...")
     res_bfs = bfs(graphe, source, cible)
     resultats.append(res_bfs)
-    print(f"   ✓ {res_bfs}")
+    print(f"   {res_bfs}")
     
     # 2. Non-Deterministic
-    print("\n🎲 Exécution de Non-Deterministic Search...")
+    print("\n============= Exécution de Non-Deterministic Search...")
     res_nd = non_deterministic_search(graphe, source, cible)
     resultats.append(res_nd)
-    print(f"   ✓ {res_nd}")
+    print(f"   {res_nd}")
     
     # 3. Greedy
-    print("\n🎯 Exécution de Greedy Search...")
+    print("\n============= Exécution de Greedy Search...")
     res_greedy = greedy_search(graphe, source, cible)
     resultats.append(res_greedy)
-    print(f"   ✓ {res_greedy}")
+    print(f"   {res_greedy}")
     
     # 4. Hill Climbing
-    print("\n⛰️  Exécution de Hill Climbing...")
+    print("\n=============  Exécution de Hill Climbing...")
     res_hc = hill_climbing(graphe, source, cible)
     resultats.append(res_hc)
-    print(f"   ✓ {res_hc}")
+    print(f"   {res_hc}")
     
     # 5. A*
-    print("\n⭐ Exécution de A*...")
+    print("\n============== Exécution de A*...")
     res_astar = a_star(graphe, source, cible)
     resultats.append(res_astar)
-    print(f"   ✓ {res_astar}")
+    print(f"   {res_astar}")
     
     # Tableau comparatif
     print(f"\n{'='*80}")

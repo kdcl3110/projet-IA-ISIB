@@ -92,7 +92,7 @@ class TournamentSolutionCallback(cp_model.CpSolverSolutionCallback):
         return self._solutions
 
 
-# ── Build model ───────────────────────────────────────────────────────────────
+#  Build model 
 custom_constraints = load_custom_constraints()
 remaining = apply_param_overrides(custom_constraints)
 
@@ -101,7 +101,7 @@ v = create_variables(model)
 link_variables(model, v)
 breaks = add_all_constraints(model, v, remaining)
 
-# ── Phase 1 : find the optimal objective value ────────────────────────────────
+#  Phase 1 : find the optimal objective value 
 solver = cp_model.CpSolver()
 solver.parameters.max_time_in_seconds = 300
 solver.parameters.num_workers = 4
@@ -113,7 +113,7 @@ else:
     optimal_breaks = int(solver.ObjectiveValue())
     print(f"\nOptimal trouvé : {optimal_breaks} break(s). Énumération de toutes les solutions optimales...")
 
-    # ── Phase 2 : enumerate all solutions achieving the optimal value ─────────
+    #  Phase 2 : enumerate all solutions achieving the optimal value
     model.Add(sum(breaks) <= optimal_breaks)  # fix ceiling to prune suboptimal paths
     solver2 = cp_model.CpSolver()
     solver2.parameters.max_time_in_seconds = 300
@@ -123,7 +123,7 @@ else:
     callback = TournamentSolutionCallback(v, limit=SOLUTION_LIMIT)
     status2 = solver2.Solve(model, callback)
 
-    # ── Display ───────────────────────────────────────────────────────────────
+    #  Display 
     display_solution_count(status2, callback.solutions, SOLUTION_LIMIT, solver2.WallTime())
     if callback.solutions:
         display_results(solver2, status2, v)

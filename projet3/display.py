@@ -29,8 +29,8 @@ def display_solution_count(status, solutions: list, limit: int, wall_time: float
     breaks = solutions[0]["breaks"]
 
     if capped:
-        print(f"  ≥ {n} solution(s) optimale(s) trouvée(s) — limite d'énumération atteinte.")
-        print("  ⚠ Le problème n'est pas assez contraint (trop de solutions).")
+        print(f" {n} solution(s) optimale(s) trouvée(s) — limite d'énumération atteinte.")
+        print("  Le problème n'est pas assez contraint (trop de solutions).")
     else:
         print(f"  {n} solution(s) optimale(s) — {breaks} break(s) chacune.")
 

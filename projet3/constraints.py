@@ -18,7 +18,11 @@ def add_structure(model, v: TournamentVars):
 
 
 def add_balance(model, v: TournamentVars):
-    """C3-C6: équilibre domicile/extérieur."""
+    """
+    C3-C6: équilibre domicile/extérieur.
+    Pas plus de 2 matchs consécutifs du même côté
+    Entre 4 et 5 matchs à domicile par équipe
+    """
     for t in range(NUM_TEAMS):
         for d in range(NUM_DAYS - 2):                                   # C3 & C4
             model.Add(sum(v.home_on_day[t, d + k] for k in range(3)) <= CONSTRAINT_PARAMS["MAX_CONSEC_SAME_SIDE"])
@@ -51,9 +55,10 @@ def add_derbys(model, v: TournamentVars):
 def add_tv(model, v: TournamentVars):
     """C11-C12: contraintes TV (chocs au sommet, mi-tournoi)."""
     top_matches = [(i, j) for (i, j) in ALL_MATCHES if i in TOP_TEAMS and j in TOP_TEAMS]
+    # C11: max 1 match top vs top par journée
     for d in range(NUM_DAYS):
-        model.Add(sum(v.match_on_day[i, j, d] for (i, j) in top_matches) <= 1)  # C11
-    # C12: journée 5 (index 4) → ≥ 2 matchs top vs bottom
+        model.Add(sum(v.match_on_day[i, j, d] for (i, j) in top_matches) <= 1) 
+    # C12: au moins 2 matchs top vs bottom à la journée 5
     top5 = TOP_TEAMS + [4]
     cross = [(i, j) for (i, j) in ALL_MATCHES
              if (i in top5 and j in BOTTOM_TEAMS and j != 4) or
@@ -63,7 +68,7 @@ def add_tv(model, v: TournamentVars):
 
 def add_fatigue(model, v: TournamentVars):
     """C13-C15: déplacements lointains, série extérieure, zones."""
-    # C13: après déplacement lointain → domicile le lendemain
+    # C13: après déplacement lointain => domicile le lendemain
     for t in range(NUM_TEAMS):
         for d in range(NUM_DAYS - 1):
             for (i, j) in ALL_MATCHES:
@@ -81,7 +86,7 @@ def add_fatigue(model, v: TournamentVars):
                     model.AddBoolOr([v.match_on_day[mk[0], mk[1], d].Not(), is_away.Not()]).OnlyEnforceIf(far.Not())
                     model.Add(v.home_on_day[t, d + 1] == 1).OnlyEnforceIf(far)
 
-    # C14: max away games in 4 consecutive days
+    # c14: pas plus de 3 matchs à l'extérieur sur 4 jours consécutifs
     for t in range(NUM_TEAMS):
         for d in range(NUM_DAYS - 3):
             model.Add(sum(v.away_on_day[t, d + k] for k in range(4)) <= CONSTRAINT_PARAMS["MAX_AWAY_IN_4_DAYS"])
@@ -97,7 +102,7 @@ def add_fatigue(model, v: TournamentVars):
 
 
 def add_european(model, v: TournamentVars):
-    """C16: obligations européennes → joue à domicile ce jour."""
+    """C16: obligations européennes (matchs à domicile)."""
     for (d, t) in EUROPEAN_OBLIGATIONS:
         model.Add(v.home_on_day[t, d] == 1)
 
