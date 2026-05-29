@@ -9,10 +9,12 @@ from model import TournamentVars
 
 
 def add_structure(model, v: TournamentVars):
-    """C1-C2: chaque équipe joue 1 match/journée, 5 matchs/journée."""
+    # C1: chaque équipe joue exactement 1 match par journée
     for t in range(NUM_TEAMS):
         for d in range(NUM_DAYS):
             model.Add(sum(v.match_on_day[i, j, d] for (i, j) in ALL_MATCHES if i == t or j == t) == 1)
+    
+    # C2: exactement 5 matchs par journée
     for d in range(NUM_DAYS):
         model.Add(sum(v.match_on_day[i, j, d] for (i, j) in ALL_MATCHES) == MATCHES_PER_DAY)
 
@@ -24,30 +26,44 @@ def add_balance(model, v: TournamentVars):
     Entre 4 et 5 matchs à domicile par équipe
     """
     for t in range(NUM_TEAMS):
-        for d in range(NUM_DAYS - 2):                                   # C3 & C4
+        for d in range(NUM_DAYS - 2):                                 
+            # C3 : pas plus de 2 matchs à domicile consécutifs
             model.Add(sum(v.home_on_day[t, d + k] for k in range(3)) <= CONSTRAINT_PARAMS["MAX_CONSEC_SAME_SIDE"])
+                  
+            # C4 : pas plus de 2 matchs à l'extérieur consécutifs
             model.Add(sum(v.away_on_day[t, d + k] for k in range(3)) <= CONSTRAINT_PARAMS["MAX_CONSEC_SAME_SIDE"])
+        
+        # C5: entre 4 et 5 matchs à domicile par équipe
         total_home = sum(v.home_on_day[t, d] for d in range(NUM_DAYS))
-        model.Add(total_home >= CONSTRAINT_PARAMS["MIN_HOME_TOTAL"])    # C5
+        model.Add(total_home >= CONSTRAINT_PARAMS["MIN_HOME_TOTAL"])  
         model.Add(total_home <= CONSTRAINT_PARAMS["MAX_HOME_TOTAL"])
-        model.Add(v.home_on_day[t, 0] + v.home_on_day[t, NUM_DAYS - 1] >= 1)  # C6
+
+        # C6: pas d'équipe à l'extérieur à la fois lors de la 1ère et de la dernière journée
+        model.Add(v.home_on_day[t, 0] + v.home_on_day[t, NUM_DAYS - 1] >= 1)
 
 
 def add_stadiums(model, v: TournamentVars):
     """C7-C8: stades partagés et indisponibilités."""
+    # C7: stades partagés => pas les 2 équipes à domicile le même jour
     for (t1, t2) in SHARED_STADIUMS:
         for d in range(NUM_DAYS):
-            model.Add(v.home_on_day[t1, d] + v.home_on_day[t2, d] <= 1)  # C7
+            model.Add(v.home_on_day[t1, d] + v.home_on_day[t2, d] <= 1) 
+
+   # C8: indisponibilités de stade => équipe concernée à l'extérieur ce jour-là
     for (d, t) in STADIUM_UNAVAILABLE:
-        model.Add(v.home_on_day[t, d] == 0)                               # C8
+        model.Add(v.home_on_day[t, d] == 0)
 
 
 def add_derbys(model, v: TournamentVars):
     """C9-C10: derbys séparés et hors 1ère/dernière journée."""
     derby_keys = [(min(a, b), max(a, b)) for (a, b) in DERBYS]
-    for k1, k2 in combinations(derby_keys, 2):                         # C9
+    
+    # C9: les derbys ne peuvent pas être joués le même jour
+    for k1, k2 in combinations(derby_keys, 2):                        
         model.Add(v.match_day[k1] != v.match_day[k2])
-    for k in derby_keys:                                                # C10
+    
+    # C10: les derbys ne peuvent pas être joués lors de la 1ère ou de la dernière journée
+    for k in derby_keys:
         model.Add(v.match_day[k] != 0)
         model.Add(v.match_day[k] != NUM_DAYS - 1)
 
@@ -58,6 +74,7 @@ def add_tv(model, v: TournamentVars):
     # C11: max 1 match top vs top par journée
     for d in range(NUM_DAYS):
         model.Add(sum(v.match_on_day[i, j, d] for (i, j) in top_matches) <= 1) 
+    
     # C12: au moins 2 matchs top vs bottom à la journée 5
     top5 = TOP_TEAMS + [4]
     cross = [(i, j) for (i, j) in ALL_MATCHES
